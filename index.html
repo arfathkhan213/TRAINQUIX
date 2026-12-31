@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TRAINQUIX</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --blue:#1769e0;
+ --dark:#10213b;
+ --bg:#f2f5fa;
+ --white:#fff;
+ --muted:#778398;
+}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--dark);
+ padding-bottom:85px;
+}
+header{
+ background:var(--white);
+ padding:15px 18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 2px 10px #0000000b;
+}
+.logo{
+ font-size:23px;
+ font-weight:900;
+ color:var(--blue);
+ letter-spacing:1px;
+}
+.logo span{color:var(--dark)}
+.header-profile{
+ background:#e6efff;
+ color:var(--blue);
+ border:0;
+ border-radius:50%;
+ width:39px;
+ height:39px;
+ font-weight:bold;
+ font-size:17px;
+}
+main{
+ max-width:700px;
+ margin:auto;
+ padding:15px;
+}
+.page{display:none}
+.page.active{display:block}
+h2{margin:10px 0 5px}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:18px}
+.card{
+ background:white;
+ border-radius:15px;
+ padding:15px;
+ margin-bottom:15px;
+ box-shadow:0 3px 14px #172b4d0b;
+}
+.post{
+ background:white;
+ border-radius:15px;
+ overflow:hidden;
+ margin-bottom:17px;
+ box-shadow:0 3px 14px #172b4d0b;
+}
+.post-top{
+ display:flex;
+ align-items:center;
+ padding:13px;
+ gap:10px;
+}
+.avatar{
+ width:38px;
+ height:38px;
+ background:#e4edff;
+ color:var(--blue);
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-weight:bold;
+ flex-shrink:0;
+}
+.username{font-weight:bold;font-size:14px}
+.post-date{font-size:11px;color:var(--muted);margin-top:3px}
+.post-image{
+ width:100%;
+ max-height:450px;
+ object-fit:cover;
+ display:block;
+ background:#e9eef6;
+}
+.post-caption{
+ padding:12px 14px 5px;
+ font-size:14px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.post-actions{
+ display:flex;
+ align-items:center;
+ gap:20px;
+ padding:10px 14px 13px;
+}
+.action{
+ border:0;
+ background:none;
+ font-size:14px;
+ color:#42516a;
+ cursor:pointer;
+ padding:4px 0;
+}
+.action.liked{color:#e53958}
+.action.saved{color:var(--blue)}
+.comment-area{
+ padding:0 14px 13px;
+}
+.comment-list{
+ font-size:13px;
+ color:#536078;
+ margin-bottom:8px;
+}
+.comment-form{
+ display:flex;
+ gap:7px;
+}
+.comment-form input{flex:1;min-width:0}
+input,textarea{
+ width:100%;
+ border:1px solid #dce3ed;
+ border-radius:10px;
+ padding:12px;
+ font-size:14px;
+ outline:none;
+ background:white;
+}
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:90px}
+button{font-family:inherit;cursor:pointer}
+.primary{
+ background:var(--blue);
+ color:white;
+ border:0;
+ padding:12px 17px;
+ border-radius:10px;
+ font-weight:bold;
+}
+.secondary{
+ background:#eaf1ff;
+ color:var(--blue);
+ border:0;
+ padding:10px 14px;
+ border-radius:10px;
+ font-weight:bold;
+}
+.danger{color:#e04455}
+.form-group{margin-bottom:13px}
+.form-group label{
+ display:block;
+ font-weight:bold;
+ font-size:13px;
+ margin-bottom:7px;
+}
+.preview{
+ width:100%;
+ max-height:300px;
+ object-fit:contain;
+ background:#edf1f7;
+ border-radius:12px;
+ margin:10px 0;
+ display:none;
+}
+.empty{
+ text-align:center;
+ padding:40px 15px;
+ color:var(--muted);
+}
+.empty .emoji{font-size:42px;margin-bottom:10px}
+.empty h3{color:var(--dark)}
+.search-box{margin:15px 0}
+.profile-head{
+ text-align:center;
+ padding:25px 10px;
+}
+.big-avatar{
+ width:85px;height:85px;
+ margin:auto auto 12px;
+ border-radius:50%;
+ background:#dce9ff;
+ color:var(--blue);
+ display:grid;
+ place-items:center;
+ font-size:32px;
+ font-weight:bold;
+}
+.stats{
+ display:flex;
+ justify-content:center;
+ gap:35px;
+ margin:20px 0;
+}
+.stat strong{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--muted)}
+.bottom-nav{
+ position:fixed;
+ bottom:0;left:0;right:0;
+ display:flex;
+ justify-content:space-around;
+ background:white;
+ border-top:1px solid #e7ebf1;
+ padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+ z-index:20;
+}
+.nav-btn{
+ background:none;
+ border:0;
+ color:#8490a2;
+ font-size:10px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:4px;
+ min-width:55px;
+}
+.nav-btn .symbol{font-size:21px}
+.nav-btn.active{color:var(--blue);font-weight:bold}
+.small-btn{
+ border:0;
+ background:#f0f3f8;
+ color:#536078;
+ padding:7px 10px;
+ border-radius:8px;
+}
+.post-top .spacer{flex:1}
+.toast{
+ position:fixed;
+ bottom:85px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#172b48;
+ color:white;
+ padding:12px 18px;
+ border-radius:10px;
+ display:none;
+ z-index:30;
+ font-size:13px;
+ max-width:90%;
+ text-align:center;
+}
+@media(min-width:650px){
+ main{padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">TRAIN<span>QUIX</span></div>
+ <button class="header-profile" onclick="showPage('profile')"
+ id="headerAvatar">T</button>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <h2>Railway Community 🚆</h2>
+ <div class="subtitle">Discover amazing trains and railway photography.</div>
+ <div id="homePosts"></div>
+</section>
+
+<!-- EXPLORE -->
+<section class="page" id="explore">
+ <h2>Explore</h2>
+ <div class="subtitle">Discover railway moments.</div>
+ <div class="search-box">
+  <input id="searchInput" placeholder="Search captions or usernames..."
+   oninput="renderExplore()">
+ </div>
+ <div id="explorePosts"></div>
+</section>
+
+<!-- CREATE -->
+<section class="page" id="create">
+ <h2>Create a post 📸</h2>
+ <div class="subtitle">Share your favourite railway moments.</div>
+ <div class="card">
+  <form id="postForm">
+   <div class="form-group">
+    <label>Choose train photo</label>
+    <input type="file" id="photoInput" accept="image/*" required>
+   </div>
+   <img id="imagePreview" class="preview">
+   <div class="form-group">
+    <label>Caption</label>
+    <textarea id="captionInput" maxlength="500"
+     placeholder="Write something about this train..."></textarea>
+   </div>
+   <button class="primary" type="submit" style="width:100%">
+    Publish Post
+   </button>
+  </form>
+ </div>
+</section>
+
+<!-- FAVOURITES -->
+<section class="page" id="favourites">
+ <h2>My Favourites ❤️</h2>
+ <div class="subtitle">Your saved railway photographs.</div>
+ <div id="favouritePosts"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <div class="card profile-head">
+  <div class="big-avatar" id="profileAvatar">T</div>
+  <h2 id="profileName">Train Lover</h2>
+  <div class="subtitle">Railway Photography Enthusiast 🚆</div>
+  <div class="stats">
+   <div class="stat"><strong id="postCount">0</strong><span>Posts</span></div>
+   <div class="stat"><strong id="likeCount">0</strong><span>Likes received</span></div>
+   <div class="stat"><strong id="savedCount">0</strong><span>Saved</span></div>
+  </div>
+  <button class="secondary" onclick="editProfile()">Edit Profile</button>
+ </div>
+
+ <h3>My Posts</h3>
+ <div id="myPosts"></div>
+ <div class="card">
+  <b>About TRAINQUIX</b>
+  <p style="font-size:13px;color:#778398;line-height:1.6">
+   A community for train lovers, railway photographers and rail enthusiasts.
+  </p>
+ </div>
+</section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-page="home" onclick="showPage('home')">
+  <span class="symbol">🏠</span>Home
+ </button>
+ <button class="nav-btn" data-page="explore" onclick="showPage('explore')">
+  <span class="symbol">🔎</span>Explore
+ </button>
+ <button class="nav-btn" data-page="create" onclick="showPage('create')">
+  <span class="symbol">➕</span>Create
+ </button>
+ <button class="nav-btn" data-page="favourites" onclick="showPage('favourites')">
+  <span class="symbol">❤️</span>Saved
+ </button>
+ <button class="nav-btn" data-page="profile" onclick="showPage('profile')">
+  <span class="symbol">👤</span>Profile
+ </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "trainquix_posts_v3";
+const PROFILE_KEY = "trainquix_profile_v3";
+
+let posts = [];
+let userName = "Train Lover";
+let previewURL = "";
+
+try {
+ posts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+ if (!Array.isArray(posts)) posts = [];
+ userName = localStorage.getItem(PROFILE_KEY) || "Train Lover";
+} catch(error) {
+ posts = [];
+}
+
+function savePosts(){
+ try {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  return true;
+ } catch(error) {
+  toast("Storage is full. Delete some old posts and try again.");
+  return false;
+ }
+}
+
+function toast(message){
+ const el = document.getElementById("toast");
+ el.textContent = message;
+ el.style.display = "block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer = setTimeout(()=>el.style.display="none",2500);
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[char]);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.classList.toggle("active",btn.dataset.page===page);
+ });
+
+ if(page==="home") renderHome();
+ if(page==="explore") renderExplore();
+ if(page==="favourites") renderFavourites();
+ if(page==="profile") renderProfile();
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function formatDate(date){
+ try {
+  return new Date(date).toLocaleDateString();
+ } catch(e) {
+  return "";
+ }
+}
+
+function postHTML(post, showDelete=false){
+ const liked = post.liked === true;
+ const saved = post.saved === true;
+ const comments = Array.isArray(post.comments) ? post.comments : [];
+
+ return `
+ <article class="post">
+  <div class="post-top">
+   <div class="avatar">${escapeHTML((post.author || "T").charAt(0).toUpperCase())}</div>
+   <div>
+    <div class="username">${escapeHTML(post.author || "Train Lover")}</div>
+    <div class="post-date">${formatDate(post.date)}</div>
+   </div>
+   <div class="spacer"></div>
+   ${showDelete ? `<button class="small-btn danger" onclick="deletePost('${post.id}')">Delete</button>` : ""}
+  </div>
+
+  <img class="post-image" src="${post.image}" alt="Train photograph">
+
+  <div class="post-caption">${escapeHTML(post.caption || "")}</div>
+
+  <div class="post-actions">
+   <button class="action ${liked ? "liked" : ""}"
+    onclick="toggleLike('${post.id}')">
+    ${liked ? "❤️" : "🤍"} ${post.likes || 0} Likes
+   </button>
+
+   <button class="action" onclick="focusComment('${post.id}')">
+    💬 ${comments.length} Comments
+   </button>
+
+   <button class="action ${saved ? "saved" : ""}"
+    onclick="toggleSave('${post.id}')">
+    ${saved ? "🔖 Saved" : "🔖 Save"}
+   </button>
+  </div>
+
+  <div class="comment-area">
+   <div class="comment-list">
+    ${comments.slice(-3).map(c=>`<div><b>${escapeHTML(c.author)}:</b> ${escapeHTML(c.text)}</div>`).join("")}
+   </div>
+   <form class="comment-form" onsubmit="addComment(event,'${post.id}')">
+    <input id="comment-${post.id}" maxlength="180"
+     placeholder="Write a comment..." required>
+    <button class="secondary" type="submit">Send</button>
+   </form>
+  </div>
+ </article>`;
+}
+
+function renderHome(){
+ const el=document.getElementById("homePosts");
+ if(!posts.length){
+  el.innerHTML=emptyHTML("🚆","No posts yet","Be the first to share a train photograph!");
+  return;
+ }
+ el.innerHTML=[...posts].reverse().map(p=>postHTML(p)).join("");
+}
+
+function renderExplore(){
+ const el=document.getElementById("explorePosts");
+ const query=(document.getElementById("searchInput").value || "").toLowerCase();
+
+ const filtered=[...posts].reverse().filter(p=>
+  (p.caption || "").toLowerCase().includes(query) ||
+  (p.author || "").toLowerCase().includes(query)
+ );
+
+ el.innerHTML=filtered.length
+  ? filtered.map(p=>postHTML(p)).join("")
+  : emptyHTML("🔎","No posts found","Try another search.");
+}
+
+function renderFavourites(){
+ const saved=posts.filter(p=>p.saved);
+ document.getElementById("favouritePosts").innerHTML=saved.length
+  ? [...saved].reverse().map(p=>postHTML(p)).join("")
+  : emptyHTML("❤️","No saved posts","Tap Save on a post to keep it here.");
+}
+
+function renderProfile(){
+ document.getElementById("profileName").textContent=userName;
+ document.getElementById("profileAvatar").textContent=userName.charAt(0).toUpperCase();
+ document.getElementById("headerAvatar").textContent=userName.charAt(0).toUpperCase();
+
+ const mine=posts.filter(p=>p.author===userName);
+ document.getElementById("postCount").textContent=mine.length;
+ document.getElementById("likeCount").textContent=mine.reduce((sum,p)=>sum+(p.likes||0),0);
+ document.getElementById("savedCount").textContent=posts.filter(p=>p.saved).length;
+
+ document.getElementById("myPosts").innerHTML=mine.length
+  ? [...mine].reverse().map(p=>postHTML(p,true)).join("")
+  : emptyHTML("📸","No posts yet","Your published posts will appear here.");
+}
+
+function emptyHTML(icon,title,description){
+ return `<div class="empty">
+  <div class="emoji">${icon}</div>
+  <h3>${title}</h3>
+  <p>${description}</p>
+ </div>`;
+}
+
+function toggleLike(id){
+ const post=posts.find(p=>p.id===id);
+ if(!post)return;
+ if(post.liked){
+  post.liked=false;
+  post.likes=Math.max(0,(post.likes||0)-1);
+ }else{
+  post.liked=true;
+  post.likes=(post.likes||0)+1;
+ }
+ if(!savePosts())return;
+ refreshAll();
+}
+
+function toggleSave(id){
+ const post=posts.find(p=>p.id===id);
+ if(!post)return;
+ post.saved=!post.saved;
+ if(!savePosts())return;
+ refreshAll();
+ toast(post.saved ? "Added to favourites!" : "Removed from favourites");
+}
+
+function addComment(event,id){
+ event.preventDefault();
+ const post=posts.find(p=>p.id===id);
+ const input=document.getElementById("comment-"+id);
+ if(!post || !input)return;
+
+ const text=input.value.trim();
+ if(!text)return;
+
+ if(!Array.isArray(post.comments))post.comments=[];
+ post.comments.push({author:userName,text});
+ if(!savePosts())return;
+ refreshAll();
+ toast("Comment added!");
+}
+
+function focusComment(id){
+ const input=document.getElementById("comment-"+id);
+ if(input)input.focus();
+}
+
+function deletePost(id){
+ const post=posts.find(p=>p.id===id);
+ if(!post || post.author!==userName)return;
+ if(!confirm("Delete this post permanently?"))return;
+
+ posts=posts.filter(p=>p.id!==id);
+ if(!savePosts())return;
+ refreshAll();
+ toast("Post deleted");
+}
+
+function editProfile(){
+ const name=prompt("Enter your display name:",userName);
+ if(name===null)return;
+ const clean=name.trim().slice(0,30);
+ if(!clean){
+  toast("Name cannot be empty");
+  return;
+ }
+ userName=clean;
+ localStorage.setItem(PROFILE_KEY,userName);
+ refreshAll();
+ toast("Profile updated!");
+}
+
+function refreshAll(){
+ renderHome();
+ renderExplore();
+ renderFavourites();
+ renderProfile();
+}
+
+const photoInput=document.getElementById("photoInput");
+const imagePreview=document.getElementById("imagePreview");
+
+photoInput.addEventListener("change",()=>{
+ const file=photoInput.files[0];
+ if(!file)return;
+
+ if(!file.type.startsWith("image/")){
+  toast("Please choose an image file.");
+  photoInput.value="";
+  return;
+ }
+
+ if(file.size>12*1024*1024){
+  toast("Choose an image smaller than 12 MB.");
+  photoInput.value="";
+  return;
+ }
+
+ if(previewURL)URL.revokeObjectURL(previewURL);
+ previewURL=URL.createObjectURL(file);
+ imagePreview.src=previewURL;
+ imagePreview.style.display="block";
+});
+
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+   const img=new Image();
+
+   img.onload=()=>{
+    const max=1000;
+    const scale=Math.min(1,max/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(img.width*scale);
+    canvas.height=Math.round(img.height*scale);
+
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+    resolve(canvas.toDataURL("image/jpeg",0.78));
+   };
+
+   img.onerror=()=>reject(new Error("Image could not be opened"));
+   img.src=reader.result;
+  };
+
+  reader.onerror=()=>reject(new Error("Image could not be read"));
+  reader.readAsDataURL(file);
+ });
+}
+
+document.getElementById("postForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const file=photoInput.files[0];
+ if(!file){
+  toast("Please choose a train photo.");
+  return;
+ }
+
+ const button=event.target.querySelector("button[type=submit]");
+ button.disabled=true;
+ button.textContent="Publishing...";
+
+ try{
+  const image=await compressImage(file);
+
+  const post={
+   id:Date.now().toString()+"-"+Math.random().toString(36).slice(2,7),
+   author:userName,
+   caption:document.getElementById("captionInput").value.trim(),
+   image:image,
+   date:new Date().toISOString(),
+   likes:0,
+   liked:false,
+   saved:false,
+   comments:[]
+  };
+
+  posts.push(post);
+
+  if(savePosts()){
+   event.target.reset();
+   imagePreview.style.display="none";
+   imagePreview.removeAttribute("src");
+   if(previewURL)URL.revokeObjectURL(previewURL);
+   previewURL="";
+   refreshAll();
+   showPage("home");
+   toast("Your train post is published!");
+  }else{
+   posts.pop();
+  }
+
+ }catch(error){
+  toast("Could not publish. Try a smaller photo.");
+ }finally{
+  button.disabled=false;
+  button.textContent="Publish Post";
+ }
+});
+
+renderProfile();
+renderHome();
+renderExplore();
+renderFavourites();
+</script>
+
+</body>
+</html>
